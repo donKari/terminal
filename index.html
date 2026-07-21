@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GIMG TERMINAL // Google Images</title>
+<style>
+  :root{
+    --amber:#ffb000;
+    --amber-dim:#8a5a00;
+    --bg:#0a0a0a;
+    --panel:#111111;
+    --border:#3a2600;
+    --green:#00ff5f;
+    --red:#ff3b3b;
+    --white:#e8e8e8;
+  }
+  *{box-sizing:border-box;}
+  body{
+    background:var(--bg);
+    color:var(--amber);
+    font-family:'Courier New', Consolas, monospace;
+    margin:0;
+    padding:20px;
+    min-height:100vh;
+  }
+  .wrap{max-width:960px;margin:0 auto;}
+  .title-bar{
+    border:2px solid var(--amber);
+    padding:10px 16px;
+    font-weight:bold;
+    letter-spacing:2px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:linear-gradient(180deg,#1a1200,#0a0a0a);
+  }
+  .title-bar .blink{animation:blink 1.4s step-start infinite;}
+  @keyframes blink{50%{opacity:0;}}
+  .panel{
+    border:1px solid var(--border);
+    background:var(--panel);
+    padding:16px;
+    margin-top:14px;
+  }
+  .panel h2{
+    margin:0 0 12px 0;
+    font-size:13px;
+    letter-spacing:2px;
+    color:var(--amber-dim);
+    border-bottom:1px dashed var(--border);
+    padding-bottom:6px;
+  }
+  label{display:block;font-size:12px;color:var(--amber-dim);margin-bottom:4px;letter-spacing:1px;}
+  input[type=text], input[type=password], input[type=number], select{
+    width:100%;
+    background:#000;
+    border:1px solid var(--amber-dim);
+    color:var(--white);
+    font-family:inherit;
+    padding:8px 10px;
+    margin-bottom:12px;
+    font-size:14px;
+  }
+  input:focus, select:focus{outline:none;border-color:var(--amber);}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+  @media(max-width:600px){.row,.row3{grid-template-columns:1fr;}}
+  .toggle{
+    display:flex;align-items:center;gap:10px;
+    border:1px solid var(--amber-dim);
+    padding:8px 10px;
+    margin-bottom:12px;
+    cursor:pointer;
+    user-select:none;
+  }
+  .toggle .dot{width:10px;height:10px;border-radius:50%;background:var(--red);}
+  .toggle.on .dot{background:var(--green);}
+  .toggle .lbl{font-size:12px;letter-spacing:1px;color:var(--amber-dim);}
+  .toggle .val{margin-left:auto;font-weight:bold;}
+  button{
+    background:var(--amber);
+    color:#000;
+    border:none;
+    padding:10px 18px;
+    font-family:inherit;
+    font-weight:bold;
+    letter-spacing:2px;
+    cursor:pointer;
+    font-size:13px;
+  }
+  button:hover{background:#ffc94d;}
+  button:disabled{background:#555;cursor:not-allowed;}
+  button.ghost{
+    background:transparent;
+    color:var(--amber);
+    border:1px solid var(--amber);
+  }
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;}
+  .status-line{
+    font-size:12px;
+    color:var(--amber-dim);
+    margin-top:10px;
+    white-space:pre-wrap;
+    line-height:1.5;
+    max-height:180px;
+    overflow-y:auto;
+    border-top:1px dashed var(--border);
+    padding-top:8px;
+  }
+  .status-line .ok{color:var(--green);}
+  .status-line .err{color:var(--red);}
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+    gap:10px;
+    margin-top:14px;
+  }
+  .card{
+    border:1px solid var(--amber-dim);
+    background:#000;
+    padding:6px;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+  }
+  .card img{width:100%;height:110px;object-fit:cover;display:block;background:#111;}
+  .card a{
+    text-align:center;
+    font-size:11px;
+    text-decoration:none;
+    color:#000;
+    background:var(--amber);
+    padding:5px 0;
+    font-weight:bold;
+    letter-spacing:1px;
+  }
+  .card .dims{font-size:10px;color:var(--amber-dim);text-align:center;}
+  .helper{
+    font-size:11px;
+    color:var(--amber-dim);
+    line-height:1.6;
+    margin-top:8px;
+  }
+  .helper a{color:var(--amber);}
+  .footer{
+    text-align:center;
+    font-size:11px;
+    color:var(--amber-dim);
+    margin-top:20px;
+    letter-spacing:1px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="title-bar">
+    <span>GIMG TERMINAL <span class="blink">_</span></span>
+    <span id="clock" style="font-size:12px;"></span>
+  </div>
+
+  <div class="panel">
+    <h2>01 // CREDENTIALS (Google Custom Search API)</h2>
+    <div class="row">
+      <div>
+        <label>API KEY</label>
+        <input type="password" id="apiKey" placeholder="AIzaSy...">
+      </div>
+      <div>
+        <label>SEARCH ENGINE ID (CX)</label>
+        <input type="text" id="cx" placeholder="a1b2c3d4e5...">
+      </div>
+    </div>
+    <div class="helper">
+      Cles gratuites (100 requetes/jour) :
+      1) Cree un moteur sur <a href="https://programmablesearchengine.google.com/" target="_blank">programmablesearchengine.google.com</a>,
+      active "Rechercher sur l'ensemble du Web" + "Recherche d'images".
+      2) Recupere une cle API sur
+      <a href="https://console.cloud.google.com/apis/library/customsearch.googleapis.com" target="_blank">console.cloud.google.com</a>
+      (active "Custom Search API").
+      Les 2 cles restent stockees uniquement dans TON navigateur (localStorage).
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>02 // PARAMETRES DE RECHERCHE</h2>
+    <label>MOT-CLE</label>
+    <input type="text" id="query" placeholder="ex: renard roux foret">
+
+    <div class="row3">
+      <div>
+        <label>NOMBRE D'IMAGES (max 100)</label>
+        <input type="number" id="numImages" value="20" min="1" max="100">
+      </div>
+      <div>
+        <label>QUALITE / TAILLE</label>
+        <select id="imgSize">
+          <option value="">Toutes tailles</option>
+          <option value="xxlarge">XXL</option>
+          <option value="xlarge">XL</option>
+          <option value="large" selected>Large (recommande)</option>
+          <option value="medium">Medium</option>
+          <option value="icon">Icone</option>
+        </select>
+      </div>
+      <div>
+        <label>TYPE D'IMAGE</label>
+        <select id="imgType">
+          <option value="">Tous types</option>
+          <option value="photo">Photo</option>
+          <option value="clipart">Clipart</option>
+          <option value="lineart">Ligne / dessin</option>
+          <option value="face">Visage</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="toggle on" id="safeToggle">
+      <div class="dot"></div>
+      <div class="lbl">SAFE SEARCH</div>
+      <div class="val" id="safeVal">ON</div>
+    </div>
+
+    <div class="actions">
+      <button id="runBtn">LANCER LA RECHERCHE</button>
+      <button class="ghost" id="dlAllBtn" disabled>TOUT TELECHARGER</button>
+      <button class="ghost" id="clearBtn">EFFACER RESULTATS</button>
+    </div>
+
+    <div class="status-line" id="statusLine">[*] En attente...</div>
+  </div>
+
+  <div class="panel" id="resultsPanel" style="display:none;">
+    <h2>03 // RESULTATS</h2>
+    <div class="grid" id="resultsGrid"></div>
+  </div>
+
+  <div class="footer">GIMG TERMINAL // Google Custom Search JSON API // usage personnel</div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+// --- horloge ---
+function tick(){
+  $('clock').textContent = new Date().toLocaleTimeString('fr-FR');
+}
+setInterval(tick, 1000); tick();
+
+// --- valeurs par defaut (integrees) ---
+// ATTENTION: si ce repo GitHub est PUBLIC, cette cle est visible par tout le monde
+// qui regarde le code source. Restreins-la par referrer HTTP dans la Google Cloud
+// Console (Credentials > ta cle > Restrictions liees a l'application > Referrers HTTP)
+// en ajoutant https://<ton-user>.github.io/* pour eviter tout abus de ton quota.
+const DEFAULT_API_KEY = 'AIzaSyDGhDlt9bmPp6t3hJa6-bPfEek20no82V4';
+const DEFAULT_CX = '25d4f070a33024730';
+
+// --- persistance locale (juste pour toi, dans ton navigateur) ---
+$('apiKey').value = localStorage.getItem('gimg_api_key') || DEFAULT_API_KEY;
+$('cx').value = localStorage.getItem('gimg_cx') || DEFAULT_CX;
+$('apiKey').addEventListener('input', e => localStorage.setItem('gimg_api_key', e.target.value));
+$('cx').addEventListener('input', e => localStorage.setItem('gimg_cx', e.target.value));
+
+// --- toggle safe search ---
+let safeSearch = true;
+$('safeToggle').addEventListener('click', () => {
+  safeSearch = !safeSearch;
+  $('safeToggle').classList.toggle('on', safeSearch);
+  $('safeVal').textContent = safeSearch ? 'ON' : 'OFF';
+});
+
+function log(msg, kind){
+  const line = document.createElement('div');
+  if(kind) line.classList.add(kind);
+  line.textContent = msg;
+  $('statusLine').appendChild(line);
+  $('statusLine').scrollTop = $('statusLine').scrollHeight;
+}
+
+let lastResults = [];
+
+async function search(){
+  const apiKey = $('apiKey').value.trim();
+  const cx = $('cx').value.trim();
+  const query = $('query').value.trim();
+  const num = Math.min(Math.max(parseInt($('numImages').value) || 10, 1), 100);
+  const imgSize = $('imgSize').value;
+  const imgType = $('imgType').value;
+
+  if(!apiKey || !cx){ log('[!] Renseigne API KEY et CX.', 'err'); return; }
+  if(!query){ log('[!] Renseigne un mot-cle.', 'err'); return; }
+
+  $('runBtn').disabled = true;
+  $('statusLine').innerHTML = '';
+  $('resultsGrid').innerHTML = '';
+  $('resultsPanel').style.display = 'none';
+  lastResults = [];
+
+  log(`[*] Recherche : "${query}" | SafeSearch: ${safeSearch ? 'ON' : 'OFF'} | Cible: ${num}`);
+
+  let collected = 0;
+  let start = 1; // pagination Google: 1, 11, 21, ...
+
+  while(collected < num && start <= 91){
+    const batch = Math.min(10, num - collected);
+    const params = new URLSearchParams({
+      key: apiKey,
+      cx: cx,
+      q: query,
+      searchType: 'image',
+      num: batch,
+      start: start,
+      safe: safeSearch ? 'active' : 'off'
+    });
+    if(imgSize) params.set('imgSize', imgSize);
+    if(imgType) params.set('imgType', imgType);
+
+    try{
+      const res = await fetch(`https://www.googleapis.com/customsearch/v1?${params.toString()}`);
+      const data = await res.json();
+
+      if(data.error){
+        log(`[!] Erreur API: ${data.error.message}`, 'err');
+        break;
+      }
+      const items = data.items || [];
+      if(items.length === 0){
+        log('[*] Plus de resultats disponibles.');
+        break;
+      }
+      items.forEach(it => {
+        lastResults.push(it);
+        addCard(it);
+        collected++;
+      });
+      log(`[ok] ${collected}/${num} images recuperees`, 'ok');
+      start += 10;
+    }catch(e){
+      log(`[!] Erreur reseau: ${e.message}`, 'err');
+      break;
+    }
+  }
+
+  log(`[✓] Termine : ${collected} resultat(s).`, 'ok');
+  $('runBtn').disabled = false;
+  $('dlAllBtn').disabled = collected === 0;
+  $('resultsPanel').style.display = collected ? 'block' : 'none';
+}
+
+function addCard(item){
+  const card = document.createElement('div');
+  card.className = 'card';
+
+  const img = document.createElement('img');
+  img.src = item.image?.thumbnailLink || item.link;
+  img.loading = 'lazy';
+  card.appendChild(img);
+
+  const dims = document.createElement('div');
+  dims.className = 'dims';
+  dims.textContent = item.image?.width && item.image?.height
+    ? `${item.image.width}x${item.image.height}`
+    : '';
+  card.appendChild(dims);
+
+  const link = document.createElement('a');
+  link.href = item.link;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.textContent = 'OUVRIR / SAUVER';
+  card.appendChild(link);
+
+  $('resultsGrid').appendChild(card);
+}
+
+async function downloadAll(){
+  if(lastResults.length === 0) return;
+  log(`[*] Ouverture de ${lastResults.length} image(s) dans de nouveaux onglets...`);
+  for(let i = 0; i < lastResults.length; i++){
+    window.open(lastResults[i].link, '_blank');
+    // petite pause pour eviter que le navigateur bloque les popups en rafale
+    await new Promise(r => setTimeout(r, 250));
+  }
+  log("[✓] Fait. Utilise \"clic droit > Enregistrer l'image\" sur chaque onglet si le telechargement auto est bloque par le site source.", 'ok');
+}
+
+$('runBtn').addEventListener('click', search);
+$('dlAllBtn').addEventListener('click', downloadAll);
+$('clearBtn').addEventListener('click', () => {
+  $('resultsGrid').innerHTML = '';
+  $('resultsPanel').style.display = 'none';
+  $('statusLine').innerHTML = '[*] En attente...';
+  lastResults = [];
+  $('dlAllBtn').disabled = true;
+});
+
+$('query').addEventListener('keydown', e => { if(e.key === 'Enter') search(); });
+</script>
+</body>
+</html>
